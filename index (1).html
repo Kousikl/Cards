@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Personalised Christmas &amp; New Year Card</title>
+<meta name="claude:search" content="An animated, personalised greeting card maker with a Christmas theme (snow, lights, Santa) and a New Year theme (confetti, fireworks). Type a name, message and sender, add a photo, and play a synthesised background tune. Festive e-card, red and gold or midnight navy and gold.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Pinyon+Script&display=swap">
+<style>
+:root{--bg:#f6e9e4;--ink:#3a1216;--panel:#fffaf6;--line:#e3c9c0;--gold:#e8c26a;--c1:#8c1d2b;--c2:#4a0a14;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07140f;--ink:#f3e6d8;--panel:#10241c;--line:#27463a}}
+:root[data-theme="dark"]{--bg:#07140f;--ink:#f3e6d8;--panel:#10241c;--line:#27463a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cormorant Garamond",Georgia,serif;font-size:18px;min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px 16px 40px}
+.tabs{display:flex;gap:8px}
+.tabs button{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.tabs button[aria-pressed="true"]{background:var(--gold);color:#3a0a10;border-color:var(--gold)}
+.card{position:relative;width:min(92vw,380px);aspect-ratio:3/4.1;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,var(--c1),var(--c2) 80%);border:2px solid var(--gold);outline:1px solid rgba(232,194,106,.45);outline-offset:-10px;box-shadow:0 18px 50px rgba(0,0,0,.4);text-align:center;color:#fbeed2;transition:background .6s}
+.card[data-occ="ny"]{--c1:#1c2a5e;--c2:#070b1f}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.top{position:absolute;top:7%;left:0;right:0;font-size:34px;letter-spacing:10px;animation:sway 3.2s ease-in-out infinite alternate}
+.top span:nth-child(2){font-size:40px}
+@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.lights{position:absolute;top:21%;left:9%;right:9%;display:flex;justify-content:space-between}
+.lights i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 10px 3px var(--c);animation:tw 1.6s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes tw{50%{opacity:.25}}
+.body{position:absolute;left:0;right:0;top:28%;padding:0 12%}
+.hello{font-style:italic;font-size:27px;margin:0}
+.name{font-family:"Pinyon Script","Snell Roundhand",cursive;font-size:clamp(46px,16vw,64px);line-height:1.1;margin:6px 0 10px;background:linear-gradient(180deg,#fff2c4,#e0a93c 70%);-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere;animation:pop .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.msg{font-size:19px;line-height:1.3;margin:0;min-height:3.9em;overflow-wrap:anywhere}
+.santa{position:absolute;left:0;right:0;bottom:15%;font-size:56px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.photo{position:absolute;left:50%;bottom:14%;width:88px;height:88px;margin-left:-44px;border-radius:50%;border:3px solid var(--gold);background-size:cover;background-position:center;box-shadow:0 0 18px rgba(232,194,106,.5);display:none}
+.card.has-photo .photo{display:block}
+.card.has-photo .santa{display:none}
+.from{position:absolute;left:0;right:0;bottom:6%;font-size:13px;letter-spacing:3px;color:var(--gold);padding:0 10%;overflow-wrap:anywhere}
+.panel{width:min(92vw,380px);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:15px}
+input,textarea{font:inherit;font-size:17px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+input[type=file]{font-size:14px}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+textarea{resize:vertical;min-height:70px}
+button{font:inherit;font-size:17px;cursor:pointer;color:#3a0a10;background:var(--gold);border:0;border-radius:6px;padding:10px 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="tabs" role="group" aria-label="Occasion">
+  <button type="button" id="tXmas" aria-pressed="true">Christmas</button>
+  <button type="button" id="tNY" aria-pressed="false">New Year</button>
+</div>
+
+<div class="card" id="card" data-occ="xmas">
+  <canvas id="fx"></canvas>
+  <div class="top" aria-hidden="true"><span id="e1">🔔</span> <span id="e2">🎄</span> <span id="e3">🔔</span></div>
+  <div class="lights" id="lights" aria-hidden="true"></div>
+  <div class="body">
+    <p class="hello" id="oHello">Merry Christmas,</p>
+    <h1 class="name" id="oName">Emma</h1>
+    <p class="msg" id="oMsg"></p>
+  </div>
+  <div class="santa" id="oSanta" aria-hidden="true">🎅</div>
+  <div class="photo" id="oPhoto" role="img" aria-label="Photo on the card"></div>
+  <div class="from" id="oFrom">WITH LOVE, JAKE</div>
+</div>
+
+<div class="panel">
+  <label>Recipient name<input id="iTo" value="Emma" maxlength="24"></label>
+  <label>Message<textarea id="iMsg" maxlength="120"></textarea></label>
+  <label>From<input id="iFrom" value="Jake" maxlength="24"></label>
+  <label>Photo (optional)<input id="iPhoto" type="file" accept="image/*"></label>
+  <div class="row">
+    <button id="music" type="button" aria-pressed="false">Play music</button>
+    <button id="replay" type="button" class="alt">Replay</button>
+    <button id="rmPhoto" type="button" class="alt">Remove photo</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var OCC={
+    xmas:{hello:"Merry Christmas,",msg:"Wishing you warmth, joy and a little magic this season.",e:["🔔","🎄","🔔"],icon:"🎅",title:"Merry Christmas, "},
+    ny:{hello:"Happy New Year,",msg:"Here's to new beginnings, bright ideas and a brilliant year ahead.",e:["🥂","🎆","🥂"],icon:"🎉",title:"Happy New Year, "}
+  };
+  var occ="xmas",dirty=false;
+  var p=new URLSearchParams(location.search);
+  if(p.get("occ")==="ny")occ="ny";
+  if(p.get("to"))$("iTo").value=p.get("to");
+  if(p.get("from"))$("iFrom").value=p.get("from");
+  if(p.get("msg")){$("iMsg").value=p.get("msg");dirty=true}
+
+  function render(){
+    var o=OCC[occ];
+    if(!dirty)$("iMsg").value=o.msg;
+    $("card").dataset.occ=occ;
+    $("oHello").textContent=o.hello;
+    $("e1").textContent=o.e[0];$("e2").textContent=o.e[1];$("e3").textContent=o.e[2];
+    $("oSanta").textContent=o.icon;
+    $("oName").textContent=$("iTo").value.trim()||"Friend";
+    $("oMsg").textContent=$("iMsg").value.trim();
+    $("oFrom").textContent="WITH LOVE, "+($("iFrom").value.trim()||"Santa").toUpperCase();
+    $("tXmas").setAttribute("aria-pressed",occ==="xmas");
+    $("tNY").setAttribute("aria-pressed",occ==="ny");
+    document.title=o.title+$("oName").textContent;
+  }
+  $("iMsg").addEventListener("input",function(){dirty=true;render()});
+  ["iTo","iFrom"].forEach(function(id){$(id).addEventListener("input",render)});
+  function setOcc(k){occ=k;render();if(playing){stopMusic();startMusic()}}
+  $("tXmas").addEventListener("click",function(){setOcc("xmas")});
+  $("tNY").addEventListener("click",function(){setOcc("ny")});
+  $("replay").addEventListener("click",function(){
+    var n=$("oName");n.style.animation="none";void n.offsetWidth;n.style.animation="";
+  });
+
+  $("iPhoto").addEventListener("change",function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      $("oPhoto").style.backgroundImage="url("+r.result+")";
+      $("card").classList.add("has-photo");
+    };
+    r.readAsDataURL(f);
+  });
+  $("rmPhoto").addEventListener("click",function(){
+    $("card").classList.remove("has-photo");$("oPhoto").style.backgroundImage="";$("iPhoto").value="";
+  });
+
+  var L=$("lights"),cols=["#ff4d4d","#ffd66b","#5fe39a","#6bb8ff"];
+  for(var i=0;i<11;i++){
+    var b=document.createElement("i");
+    b.style.setProperty("--c",cols[i%4]);b.style.setProperty("--d",(i*0.23)+"s");
+    b.style.marginTop=(i%2?6:0)+"px";L.appendChild(b);
+  }
+
+  /* effects: snow (Christmas) or confetti + fireworks (New Year) */
+  var cv=$("fx"),cx=cv.getContext("2d"),W,H,flakes=[],conf=[],bursts=[],lastB=0;
+  function size(){var r=cv.getBoundingClientRect();W=cv.width=r.width;H=cv.height=r.height}
+  size();addEventListener("resize",size);
+  for(var k=0;k<70;k++)flakes.push({x:Math.random(),y:Math.random(),r:Math.random()*2.4+.8,s:Math.random()*.6+.3,d:Math.random()*6});
+  var cc=["#ffd66b","#ff6b81","#6bb8ff","#7dffb0","#ffffff"];
+  for(k=0;k<60;k++)conf.push({x:Math.random(),y:Math.random(),w:Math.random()*5+3,s:Math.random()*.5+.25,c:cc[k%5],a:Math.random()*6});
+  var still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function burst(){
+    var x=W*(.2+Math.random()*.6),y=H*(.12+Math.random()*.3),c=cc[(Math.random()*5)|0],pts=[];
+    for(var j=0;j<26;j++){var a=j/26*6.283;pts.push({a:a})}
+    bursts.push({x:x,y:y,c:c,t:0,pts:pts});
+  }
+  function tick(t){
+    cx.clearRect(0,0,W,H);
+    if(occ==="xmas"){
+      cx.fillStyle="rgba(255,255,255,.85)";
+      flakes.forEach(function(f){
+        if(!still){f.y+=f.s*.053;if(f.y>1.02){f.y=-.02;f.x=Math.random()}}
+        cx.beginPath();cx.arc(f.x*W+Math.sin(t/900+f.d)*10,f.y*H,f.r,0,6.283);cx.fill();
+      });
+    }else{
+      conf.forEach(function(f){
+        if(!still){f.y+=f.s*.05;f.a+=.05;if(f.y>1.02){f.y=-.02;f.x=Math.random()}}
+        cx.save();cx.translate(f.x*W,f.y*H);cx.rotate(f.a);cx.fillStyle=f.c;cx.fillRect(-f.w/2,-1.5,f.w,3);cx.restore();
+      });
+      if(!still&&t-lastB>1500){burst();lastB=t}
+      bursts=bursts.filter(function(o){return o.t<60});
+      bursts.forEach(function(o){
+        o.t++;var rad=o.t*1.5,al=1-o.t/60;
+        cx.fillStyle=o.c;cx.globalAlpha=al;
+        o.pts.forEach(function(q){cx.beginPath();cx.arc(o.x+Math.cos(q.a)*rad,o.y+Math.sin(q.a)*rad+o.t*o.t*.004,2,0,6.283);cx.fill()});
+        cx.globalAlpha=1;
+      });
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  /* synthesised background tune (public-domain melodies, no audio files needed) */
+  var F={C5:523.25,D5:587.33,E5:659.25,F5:698.46,G4:392,G5:783.99,A5:880};
+  var TUNE={
+    xmas:[["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4],["F5",1],["F5",1],["F5",1.5],["F5",.5],["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],["E5",1],["D5",1],["D5",1],["E5",1],["D5",2],["G5",2]],
+    ny:[["G4",1],["C5",1.5],["C5",.5],["C5",1],["E5",1],["D5",1.5],["C5",.5],["D5",1],["E5",1],["C5",1.5],["C5",.5],["E5",1],["G5",1],["A5",3],["G5",1],["A5",1.5],["G5",.5],["E5",1],["E5",1],["C5",1.5],["D5",.5],["C5",1],["D5",1],["E5",3]]
+  };
+  var ac=null,playing=false,timer=null;
+  function note(freq,when,dur){
+    var o=ac.createOscillator(),g=ac.createGain();
+    o.type="triangle";o.frequency.value=freq;
+    g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(.12,when+.02);
+    g.gain.exponentialRampToValueAtTime(.001,when+dur);
+    o.connect(g);g.connect(ac.destination);o.start(when);o.stop(when+dur+.05);
+  }
+  function loop(){
+    if(!playing)return;
+    var tune=TUNE[occ],beat=.42,t=ac.currentTime+.05;
+    tune.forEach(function(n){note(F[n[0]],t,n[1]*beat*.95);t+=n[1]*beat});
+    timer=setTimeout(loop,(t-ac.currentTime)*1000+300);
+  }
+  function startMusic(){
+    try{
+      ac=new (window.AudioContext||window.webkitAudioContext)();
+      playing=true;loop();
+      $("music").textContent="Stop music";$("music").setAttribute("aria-pressed","true");
+    }catch(e){$("music").textContent="Music unavailable"}
+  }
+  function stopMusic(){
+    playing=false;clearTimeout(timer);
+    if(ac){try{ac.close()}catch(e){}ac=null}
+    $("music").textContent="Play music";$("music").setAttribute("aria-pressed","false");
+  }
+  $("music").addEventListener("click",function(){playing?stopMusic():startMusic()});
+
+  render();
+})();
+</script>
+</body>
+</html>
